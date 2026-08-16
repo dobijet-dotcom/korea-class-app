@@ -17,11 +17,6 @@
   header.top h1{margin:0 0 6px; font-size:1.5rem;}
   header.top p{margin:0; font-size:.92rem; opacity:.92;}
 
-  .ttsbar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 16px; margin-bottom:16px; font-size:.82rem; color:var(--sub); }
-  .ttsbar label{display:flex; align-items:center; gap:6px; font-weight:700; color:var(--ink);}
-  .ttsbar select{border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:.8rem; max-width:220px;}
-  .ttsbar-note{flex:1; min-width:220px; font-size:.75rem; color:var(--sub);}
-
   nav.tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
   nav.tabs button{ flex:1; min-width:120px; padding:12px 10px; border:2px solid var(--line); background:#fff; border-radius:12px; font-size:.95rem; font-weight:700; color:var(--sub); cursor:pointer; transition:.15s; }
   nav.tabs button.active{background:var(--purple); color:#fff; border-color:var(--purple);}
@@ -47,10 +42,6 @@
   .manner-icons svg{display:block; margin:0 auto 4px;}
 
   .bubble{ display:inline-flex; align-items:center; gap:6px; background:var(--yellow); color:#5a4a12; border-radius:16px; padding:8px 14px; font-size:.83rem; font-weight:700; margin:6px 6px 0 0; }
-  .listenbtn{ border:none; background:var(--purple-dark); color:#fff; border-radius:20px; font-size:.68rem; padding:3px 9px; cursor:pointer; font-weight:700; }
-  .listenbtn:hover{filter:brightness(1.1);}
-  .listenbtn.small{padding:1px 6px; font-size:.6rem;}
-  .listenbtn.on-yellow{background:#5a4a12;}
 
   table.vt{width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden; font-size:.78rem;}
   table.vt th, table.vt td{border:1px solid var(--line); text-align:center; padding:6px 3px;}
@@ -94,7 +85,7 @@
   .chip select.wrongbg{background:#fbdada;}
 
   .tray{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; min-height:74px; padding:12px; background:#fff; border:2px dashed var(--line); border-radius:12px; justify-content:center;}
-  .tile{ width:58px; border-radius:10px; background:var(--yellow); color:#5a4a12; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 4px; cursor:pointer; border:3px solid transparent; transition:.12s; }
+  .tile{ width:72px; border-radius:10px; background:var(--yellow); color:#5a4a12; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 4px; cursor:pointer; border:3px solid transparent; transition:.12s; }
   .tile .tile-ch{font-size:1.2rem; font-weight:800;}
   .tile.selected{border-color:var(--purple-dark); transform:translateY(-3px); box-shadow:0 4px 10px rgba(0,0,0,.15);}
   .tile.used{display:none;}
@@ -148,20 +139,6 @@
     <p>파열음·파찰음·마찰음·콧소리·흐름소리 / 예사소리·된소리·거센소리 / 입술소리~목청소리의 조음 위치를 익히고, 입안 구조 위에 직접 자음을 넣어 보세요.</p>
   </header>
 
-  <div class="ttsbar">
-    <label>음성 <select id="voiceSelect"></select></label>
-    <label>속도
-      <select id="rateSelect">
-        <option value="0.35">아주 느리게</option>
-        <option value="0.6">느리게</option>
-        <option value="0.8">보통</option>
-        <option value="1">빠르게</option>
-      </select>
-    </label>
-    <button class="listenbtn" id="ttsTestBtn">기역·니은·디귿 테스트</button>
-    <span class="ttsbar-note">글자를 누르면 이름과 예시 음절(예: 기역, 가)을 들을 수 있어요. 발음이 이상하면 음성을 바꿔 보세요.</span>
-  </div>
-
   <nav class="tabs">
     <button class="tab-btn active" data-tab="learn">① 개념 학습</button>
     <button class="tab-btn" data-tab="game">② 입안에 자음 넣기</button>
@@ -173,6 +150,7 @@
     <div class="card">
       <h2>자음이란? <span class="tag">정의</span></h2>
       <p>자음이란 발음할 때 공기의 흐름이 발음 기관의 방해를 받으며 나는 소리를 말한다. 우리말의 자음은 'ㄱ, ㄴ, ㄷ, ㄸ, ㄹ, ㅁ, ㅂ, ㅃ, ㅅ, ㅆ, ㅇ, ㅈ, ㅉ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ'으로, 총 19개이다.</p>
+      <p style="font-size:.82rem; color:var(--sub);">참고: '기역, 니은, 디귿…'은 그 자음을 부르는 <b>이름</b>일 뿐이다. 자음은 혼자서는 소리를 낼 수 없고 모음과 결합해야 비로소 소리가 난다(예: ㄱ+ㅏ=가).</p>
       <div class="mini-diagram">
         <div class="lvl"><div class="bar" style="height:20px;"></div>안울림소리<br>(파열·파찰·마찰음, 세기 구분 있음)</div>
         <div class="lvl"><div class="bar" style="height:20px; background:var(--yellow-dark);"></div>울림소리<br>(콧소리·흐름소리, 세기 구분 없음)</div>
@@ -183,15 +161,15 @@
       <div class="card">
         <h2>파열음·파찰음·마찰음 <span class="tag">조음 방법 · 안울림소리</span></h2>
         <p>발음할 때 소리를 내는 방법에 따라 파열음, 파찰음, 마찰음, 콧소리, 흐름소리로 나눈다.</p>
-        <p><b>파열음</b> — 공기의 흐름을 완전히 막았다가 터뜨리면서 내는 소리 <button class="listenbtn" data-say="바, 다, 가">듣기</button></p>
-        <p><b>파찰음</b> — 공기의 흐름을 막았다가 서서히 터뜨리며 마찰을 일으켜 내는 소리 <button class="listenbtn" data-say="자">듣기</button></p>
-        <p><b>마찰음</b> — 공간을 좁혀 그 틈으로 공기를 내보내 마찰을 일으켜 내는 소리 <button class="listenbtn" data-say="사, 하">듣기</button></p>
+        <p><b>파열음</b> — 공기의 흐름을 완전히 막았다가 터뜨리면서 내는 소리</p>
+        <p><b>파찰음</b> — 공기의 흐름을 막았다가 서서히 터뜨리며 마찰을 일으켜 내는 소리</p>
+        <p><b>마찰음</b> — 공간을 좁혀 그 틈으로 공기를 내보내 마찰을 일으켜 내는 소리</p>
       </div>
 
       <div class="card">
         <h2>콧소리·흐름소리 <span class="tag">조음 방법 · 울림소리</span></h2>
-        <p><b>콧소리(비음)</b> — 공기가 입과 코로 동시에 지나가게 하면서, 입안 통로는 막고 코로 공기를 내보내며 내는 소리 <button class="listenbtn" data-say="마, 나">듣기</button></p>
-        <p><b>흐름소리(유음)</b> — 혀끝을 윗잇몸에 대었다가 떼거나, 혀끝을 댄 채 공기를 혀의 양옆으로 흘려보내며 내는 소리 <button class="listenbtn" data-say="라">듣기</button></p>
+        <p><b>콧소리(비음)</b> — 공기가 입과 코로 동시에 지나가게 하면서, 입안 통로는 막고 코로 공기를 내보내며 내는 소리</p>
+        <p><b>흐름소리(유음)</b> — 혀끝을 윗잇몸에 대었다가 떼거나, 혀끝을 댄 채 공기를 혀의 양옆으로 흘려보내며 내는 소리</p>
       </div>
 
       <div class="card">
@@ -199,7 +177,7 @@
         <p><b>예사소리</b> — 세게 소리 내지 않고 예사로 나는 소리</p>
         <p><b>된소리</b> — 발음할 때 근육을 긴장시켜 내는 단단한 소리</p>
         <p><b>거센소리</b> — 예사소리에 'ㅎ' 소리가 더해져 숨이 거세게 터져 나오는 소리</p>
-        <div class="bubble">가·따·카 비교 <button class="listenbtn on-yellow" data-say="가, 까, 카">듣기</button></div>
+        <div class="bubble">가·따·카 비교</div>
       </div>
 
       <div class="card">
@@ -235,7 +213,7 @@
     </div>
 
     <div class="card">
-      <h2>자음의 체계표 <span class="tag">정리 · 듣기 가능</span></h2>
+      <h2>자음의 체계표 <span class="tag">정리</span></h2>
       <div class="house">
         <div class="sign">자음의 집 — 19개 자음이 모두 여기 살아요</div>
         <table class="vt">
@@ -252,7 +230,7 @@
   <section class="panel" id="game">
     <div class="card">
       <h2>입안에 자음 넣기 <span class="tag">조음 위치 + 방법 + 세기</span></h2>
-      <p>노란 조각을 <b>클릭해 선택</b>한 뒤, 소리가 나는 <b>위치</b> 칸을 클릭해 넣으세요. 넣은 뒤에는 칸 안의 조각에서 <b>조음 방법</b>을 고르고, 안울림소리(파열·파찰·마찰음)라면 <b>세기</b>까지 골라 보세요. 글자를 누르면 소리가 나요.</p>
+      <p>노란 조각을 <b>클릭해 선택</b>한 뒤, 소리가 나는 <b>위치</b> 칸을 클릭해 넣으세요. 넣은 뒤에는 칸 안의 조각에서 <b>조음 방법</b>을 고르고, 안울림소리(파열·파찰·마찰음)라면 <b>세기</b>까지 골라 보세요.</p>
 
       <div class="house">
         <div class="sign">입안 지도 — 앞(입술)에서 뒤(목청)까지</div>
@@ -289,7 +267,7 @@
   </section>
 
   <footer class="note">
-    참고: 국립국어원 표준 학교문법(자음 19개 체계, 조음 위치 5분류·조음 방법 5분류·소리의 세기 3분류)을 기준으로 제작되었습니다. ㅎ은 마찰음·예사소리·목청소리로 분류하며, 마찰음에는 거센소리 짝이 없습니다. 음성 재생은 브라우저 내장 음성합성(Web Speech API)을 사용합니다.
+    참고: 국립국어원 표준 학교문법(자음 19개 체계, 조음 위치 5분류·조음 방법 5분류·소리의 세기 3분류)을 기준으로 제작되었습니다. ㅎ은 마찰음·예사소리·목청소리로 분류하며, 마찰음에는 거센소리 짝이 없습니다.
   </footer>
 </div>
 <div id="toast"></div>
@@ -336,7 +314,6 @@ function findConsonant(manner, tense, place){
   return CONSONANTS.find(c => c.manner===manner && c.tense===tense && c.place===place);
 }
 function isObstruent(manner){ return manner==='파열음' || manner==='파찰음' || manner==='마찰음'; }
-function speakOf(c){ return c.name + ', ' + c.demo; }
 
 function shuffledConsonants(){
   const arr = CONSONANTS.slice();
@@ -347,78 +324,10 @@ function shuffledConsonants(){
   return arr;
 }
 
-// ---------- speech ----------
-let cachedVoices = [];
-let selectedVoiceName = localStorage.getItem('ttsVoiceName') || '';
-let selectedRate = parseFloat(localStorage.getItem('ttsRate') || '0.6');
-
-function loadVoices(){
-  cachedVoices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  populateVoiceSelect();
-}
-if('speechSynthesis' in window){
-  loadVoices();
-  speechSynthesis.onvoiceschanged = loadVoices;
-}
-function populateVoiceSelect(){
-  const sel = document.getElementById('voiceSelect');
-  if(!sel) return;
-  const koVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
-  sel.innerHTML = '';
-  if(koVoices.length === 0){
-    const opt = document.createElement('option');
-    opt.value = ''; opt.textContent = '한국어 음성을 찾는 중... (없으면 기본 음성 사용)';
-    sel.appendChild(opt);
-    return;
-  }
-  koVoices.forEach(v=>{
-    const opt = document.createElement('option');
-    opt.value = v.name;
-    opt.textContent = v.name + (v.localService ? ' (내장)' : ' (온라인)');
-    sel.appendChild(opt);
-  });
-  if(!selectedVoiceName || !koVoices.some(v=>v.name === selectedVoiceName)){
-    selectedVoiceName = koVoices[0].name;
-  }
-  sel.value = selectedVoiceName;
-}
 function showToast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.opacity = 1;
   clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.opacity = 0; }, 2200);
-}
-function speak(text){
-  if(!('speechSynthesis' in window)){ showToast('이 브라우저는 음성 재생을 지원하지 않아요.'); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'ko-KR';
-  u.rate = selectedRate;
-  const voice = cachedVoices.find(v => v.name === selectedVoiceName)
-    || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
-  if(voice) u.voice = voice;
-  speechSynthesis.speak(u);
-}
-document.querySelectorAll('.listenbtn[data-say]').forEach(b=>{
-  b.addEventListener('click', ()=> speak(b.dataset.say));
-});
-const voiceSelectEl = document.getElementById('voiceSelect');
-if(voiceSelectEl){
-  voiceSelectEl.addEventListener('change', ()=>{
-    selectedVoiceName = voiceSelectEl.value;
-    localStorage.setItem('ttsVoiceName', selectedVoiceName);
-  });
-}
-const rateSelectEl = document.getElementById('rateSelect');
-if(rateSelectEl){
-  rateSelectEl.value = String(selectedRate);
-  rateSelectEl.addEventListener('change', ()=>{
-    selectedRate = parseFloat(rateSelectEl.value);
-    localStorage.setItem('ttsRate', String(selectedRate));
-  });
-}
-const ttsTestBtnEl = document.getElementById('ttsTestBtn');
-if(ttsTestBtnEl){
-  ttsTestBtnEl.addEventListener('click', ()=> speak('기역, 니은, 디귿'));
 }
 
 // ---------- Tabs ----------
@@ -453,17 +362,13 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     PLACES.forEach(place=>{
       const c = findConsonant(row.manner, row.tense, place);
       if(c){
-        html += `<td><div class="refcell"><span class="ch">${c.ch}</span><span class="ex">${c.name}</span>
-                <button class="listenbtn small" data-say="${speakOf(c)}">듣기</button></div></td>`;
+        html += `<td><div class="refcell"><span class="ch">${c.ch}</span><span class="ex">${c.name}</span></div></td>`;
       } else {
         html += `<td><span style="color:#c9c9c9;">-</span></td>`;
       }
     });
     tr.innerHTML = html;
     body.appendChild(tr);
-  });
-  body.querySelectorAll('.listenbtn[data-say]').forEach(b=>{
-    b.addEventListener('click', ()=> speak(b.dataset.say));
   });
 })();
 
@@ -481,15 +386,8 @@ function buildTray(){
     const tile = document.createElement('div');
     tile.className = 'tile';
     tile.dataset.ch = c.ch;
-    tile.innerHTML = `<div class="tile-ch">${c.ch}</div><button class="listenbtn small">듣기</button>`;
-    tile.addEventListener('click', (e)=>{
-      if(e.target.closest('.listenbtn')) return;
-      onTileClick(tile);
-    });
-    tile.querySelector('.listenbtn').addEventListener('click', (e)=>{
-      e.stopPropagation();
-      speak(speakOf(c));
-    });
+    tile.innerHTML = `<div class="tile-ch">${c.ch}</div>`;
+    tile.addEventListener('click', ()=> onTileClick(tile));
     tray.appendChild(tile);
   });
 }
@@ -519,7 +417,7 @@ function createChip(c){
   chip.dataset.tense = '';
   chip.innerHTML = `
     <div class="chiptop">
-      <span class="ch" title="소리 듣기">${c.ch}</span>
+      <span class="ch">${c.ch}</span>
       <span class="remove" title="빼기">×</span>
     </div>
     <select class="mannerSel">
@@ -530,10 +428,6 @@ function createChip(c){
       <option value="">세기?</option>
       ${TENSES.map(t=>`<option value="${t}">${t}</option>`).join('')}
     </select>`;
-  chip.querySelector('.ch').addEventListener('click', (e)=>{
-    e.stopPropagation();
-    speak(speakOf(c));
-  });
   chip.querySelector('.remove').addEventListener('click', (e)=>{
     e.stopPropagation();
     returnChipToTray(c.ch);
@@ -642,18 +536,6 @@ const Q_PLACE = {key:'place', text:'이 자음은 조음 위치 기준으로 무
 const Q_MANNER = {key:'manner', text:'이 자음은 조음 방법 기준으로 무엇일까요?', opts: MANNERS};
 const Q_TENSE = {key:'tense', text:'이 자음은 소리의 세기 기준으로 무엇일까요?', opts: TENSES};
 
-function beep(type){
-  try{
-    const ctx = window.__quizAudioCtx || (window.__quizAudioCtx = new (window.AudioContext||window.webkitAudioContext)());
-    const osc = ctx.createOscillator(); const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = type === 'correct' ? 880 : 220;
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (type==='correct'?0.25:0.3));
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime + (type==='correct'?0.25:0.3));
-  }catch(e){}
-}
 function launchConfetti(){
   const colors = ['#8B7FC7','#F6D95B','#3FA75A','#E2564F','#6F5FB0'];
   for(let i=0;i<28;i++){
@@ -695,7 +577,6 @@ function startQuiz(){
       <div class="quiz-vowel" id="quizVowel">ㄱ</div>
       <span class="streakbadge" id="streakBadge"></span>
     </div>
-    <button class="listenbtn" id="quizListen" style="margin-bottom:10px;">소리 듣기</button>
     <div class="quiz-q" id="quizQ"></div>
     <div class="optrow" id="quizOpts"></div>
     <div class="feedback" id="quizFeedback"></div>
@@ -740,7 +621,6 @@ function renderQuizStep(){
   document.getElementById('quizQ').textContent = q.text;
   document.getElementById('quizFeedback').textContent = '';
   document.getElementById('quizFeedback').className = 'feedback';
-  document.getElementById('quizListen').onclick = ()=> speak(speakOf(c));
   const optRow = document.getElementById('quizOpts');
   optRow.innerHTML = '';
   q.opts.forEach(opt=>{
@@ -770,11 +650,9 @@ function answerQuiz(choice, c, q, timedOut){
     const streakBonus = streak >= 3 ? 10 : 0;
     quizPoints += 10 + speedBonus + streakBonus;
     vowelEl.classList.add('pop-correct');
-    beep('correct');
   } else {
     streak = 0;
     vowelEl.classList.add('pop-wrong');
-    beep('wrong');
     mistakes.push(`${c.ch} (${c.name}) → ${q.text.replace('이 자음은 ','').replace(' 무엇일까요?','')} 정답: ${correctAns}`);
   }
   document.getElementById('quizPoints').textContent = quizPoints + '점';
