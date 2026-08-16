@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자음의 집 - 자음 체계 학습</title>
+<style>
+  :root{
+    --purple:#8B7FC7; --purple-dark:#6F5FB0; --purple-light:#EFEBFB;
+    --yellow:#F6D95B; --yellow-dark:#E0B93A; --ink:#3A3350; --sub:#6b6480;
+    --ok:#3FA75A; --bad:#E2564F; --line:#D9D2F0; --bg:#FAF8FF; --tongue:#F3B6A8;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:'Noto Sans KR','Malgun Gothic',sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px;}
+  header.top{ background:var(--purple); color:#fff; border-radius:18px; padding:22px 26px; margin-bottom:18px; box-shadow:0 4px 14px rgba(111,95,176,.25); }
+  header.top h1{margin:0 0 6px; font-size:1.5rem;}
+  header.top p{margin:0; font-size:.92rem; opacity:.92;}
+
+  .ttsbar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 16px; margin-bottom:16px; font-size:.82rem; color:var(--sub); }
+  .ttsbar label{display:flex; align-items:center; gap:6px; font-weight:700; color:var(--ink);}
+  .ttsbar select{border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:.8rem; max-width:220px;}
+  .ttsbar-note{flex:1; min-width:220px; font-size:.75rem; color:var(--sub);}
+
+  nav.tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+  nav.tabs button{ flex:1; min-width:120px; padding:12px 10px; border:2px solid var(--line); background:#fff; border-radius:12px; font-size:.95rem; font-weight:700; color:var(--sub); cursor:pointer; transition:.15s; }
+  nav.tabs button.active{background:var(--purple); color:#fff; border-color:var(--purple);}
+  nav.tabs button:hover{border-color:var(--purple);}
+
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  .card{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:16px; box-shadow:0 2px 8px rgba(60,50,100,.05); }
+  .card h2{margin:0 0 10px; font-size:1.05rem; color:var(--purple-dark); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .card h2 .tag{ font-size:.68rem; background:var(--purple-light); color:var(--purple-dark); padding:3px 8px; border-radius:20px; font-weight:700; }
+  .card p{margin:6px 0; font-size:.9rem; color:var(--ink);}
+  .card p b{color:var(--purple-dark);}
+  .grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  @media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  .mini-diagram{display:flex; justify-content:center; gap:14px; margin:12px 0; flex-wrap:wrap;}
+  .lvl{width:78px; text-align:center; font-size:.72rem; color:var(--sub);}
+  .lvl .bar{height:8px; border-radius:6px; background:var(--purple); margin-bottom:4px;}
+  .manner-icons{display:flex; justify-content:center; gap:18px; margin:10px 0; flex-wrap:wrap;}
+  .manner-icons .icon-box{text-align:center; font-size:.7rem; color:var(--sub); width:100px;}
+  .manner-icons svg{display:block; margin:0 auto 4px;}
+
+  .bubble{ display:inline-flex; align-items:center; gap:6px; background:var(--yellow); color:#5a4a12; border-radius:16px; padding:8px 14px; font-size:.83rem; font-weight:700; margin:6px 6px 0 0; }
+  .listenbtn{ border:none; background:var(--purple-dark); color:#fff; border-radius:20px; font-size:.68rem; padding:3px 9px; cursor:pointer; font-weight:700; }
+  .listenbtn:hover{filter:brightness(1.1);}
+  .listenbtn.small{padding:1px 6px; font-size:.6rem;}
+  .listenbtn.on-yellow{background:#5a4a12;}
+
+  table.vt{width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden; font-size:.78rem;}
+  table.vt th, table.vt td{border:1px solid var(--line); text-align:center; padding:6px 3px;}
+  table.vt th{background:var(--purple); color:#fff; font-weight:700;}
+  table.vt td.grouphead{background:var(--purple-dark); color:#fff; font-weight:700; writing-mode:vertical-rl; text-orientation:mixed;}
+  table.vt td.rowhead{background:var(--purple-light); font-weight:700; color:var(--purple-dark); white-space:nowrap;}
+  .refcell{display:flex; flex-direction:column; align-items:center; gap:1px;}
+  .refcell .ch{font-weight:800; font-size:1rem;}
+  .refcell .ex{font-size:.62rem; color:var(--sub);}
+
+  .house{background:var(--purple-light); border:2px solid var(--purple); border-radius:16px; padding:18px; margin-top:6px;}
+  .sign{ background:var(--yellow); color:#5a4a12; text-align:center; font-weight:800; padding:10px; border-radius:10px; margin-bottom:14px; letter-spacing:1px; border:2px dashed var(--yellow-dark); }
+
+  .mouth-wrap{position:relative; width:100%; max-width:640px; margin:10px auto 18px;}
+  .mouth-wrap svg{width:100%; display:block;}
+
+  .placerow{display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;}
+  .placezone{
+    flex:1 1 180px; min-width:170px; background:#fff; border:2px dashed var(--purple-dark); border-radius:14px;
+    padding:10px; cursor:pointer;
+  }
+  .placezone:hover{background:#fbfaff;}
+  .placezone-tag{font-size:.72rem; color:var(--purple-dark); font-weight:800; text-align:center; margin-bottom:8px;}
+  .placezone-chips{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; min-height:34px;}
+
+  .chip{
+    display:flex; flex-direction:column; align-items:center; gap:3px; background:var(--yellow);
+    border-radius:8px; padding:5px 6px; font-weight:800; min-width:58px;
+  }
+  .chip .chiptop{display:flex; align-items:center; gap:5px;}
+  .chip .ch{cursor:pointer; font-size:1rem; padding:0 2px; color:#5a4a12;}
+  .chip .remove{cursor:pointer; font-size:.65rem; color:#8a5b00; font-weight:700; padding:0 2px;}
+  .chip select{
+    font-size:.6rem; border-radius:5px; border:1px solid #00000030; padding:1px 2px; max-width:74px; color:#5a4a12;
+  }
+  .chip select.tenseSel{display:none;}
+  .chip select.tenseSel.show{display:inline-block;}
+  .chip.pos-correct{outline:2px solid var(--ok);}
+  .chip.pos-wrong{outline:2px solid var(--bad);}
+  .chip select.correctbg{background:#d8f3e0;}
+  .chip select.wrongbg{background:#fbdada;}
+
+  .tray{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; min-height:74px; padding:12px; background:#fff; border:2px dashed var(--line); border-radius:12px; justify-content:center;}
+  .tile{ width:58px; border-radius:10px; background:var(--yellow); color:#5a4a12; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 4px; cursor:pointer; border:3px solid transparent; transition:.12s; }
+  .tile .tile-ch{font-size:1.2rem; font-weight:800;}
+  .tile.selected{border-color:var(--purple-dark); transform:translateY(-3px); box-shadow:0 4px 10px rgba(0,0,0,.15);}
+  .tile.used{display:none;}
+
+  .btnrow{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center;}
+  .btn{padding:10px 18px; border-radius:10px; border:none; font-weight:700; cursor:pointer; font-size:.9rem;}
+  .btn.primary{background:var(--purple); color:#fff;}
+  .btn.ghost{background:#fff; color:var(--purple-dark); border:2px solid var(--purple);}
+  .btn:hover{filter:brightness(1.05);}
+  .score{font-weight:800; color:var(--purple-dark);}
+
+  .quiz-box{text-align:center;}
+  .quiz-topline{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;}
+  .quiz-points{font-weight:800; color:var(--purple-dark); font-size:1rem;}
+  .streakbadge{ background:var(--yellow); color:#5a4a12; font-weight:800; font-size:.78rem; padding:4px 10px; border-radius:20px; opacity:0; transform:scale(.7); transition:transform .25s, opacity .25s; }
+  .streakbadge.show{opacity:1; transform:scale(1);}
+  .timerbar{height:8px; background:var(--purple-light); border-radius:6px; overflow:hidden; margin-bottom:14px;}
+  .timerfill{height:100%; background:var(--purple); width:100%; transition:width .1s linear;}
+  .timerfill.warn{background:var(--bad);}
+  .quiz-vowel-row{display:flex; align-items:center; justify-content:center; gap:12px; margin:10px auto 8px;}
+  .quiz-vowel{ font-size:4rem; font-weight:900; color:var(--purple-dark); background:var(--purple-light); width:130px; height:130px; line-height:130px; border-radius:50%; border:3px solid var(--purple); }
+  .quiz-vowel.pop-correct{animation:popCorrect .5s ease;}
+  .quiz-vowel.pop-wrong{animation:popWrong .4s ease;}
+  @keyframes popCorrect{ 0%{transform:scale(1); background:var(--purple-light);} 40%{transform:scale(1.18); background:#e7f7ec; border-color:var(--ok);} 100%{transform:scale(1); background:var(--purple-light); border-color:var(--purple);} }
+  @keyframes popWrong{ 0%,100%{transform:translateX(0); background:var(--purple-light); border-color:var(--purple);} 20%{transform:translateX(-8px); background:#fdecea; border-color:var(--bad);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+  .confetti-piece{ position:fixed; top:-20px; width:10px; height:16px; opacity:.9; z-index:1000; animation:confettiFall 2.2s linear forwards; }
+  @keyframes confettiFall{ 0%{transform:translateY(0) rotate(0deg); opacity:1;} 100%{transform:translateY(100vh) rotate(540deg); opacity:0;} }
+  .rank-title{font-size:1.15rem; font-weight:800; color:var(--purple-dark); margin:4px 0 2px;}
+
+  .quiz-q{font-weight:700; margin:10px 0;}
+  .optrow{display:flex; justify-content:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .opt{padding:10px 16px; border-radius:10px; border:2px solid var(--purple); background:#fff; color:var(--purple-dark); font-weight:700; cursor:pointer; min-width:88px;}
+  .opt:disabled{cursor:default; opacity:.9;}
+  .opt.chosen-correct{background:#e7f7ec; border-color:var(--ok); color:var(--ok);}
+  .opt.chosen-wrong{background:#fdecea; border-color:var(--bad); color:var(--bad);}
+  .feedback{min-height:26px; font-weight:700; margin-bottom:10px;}
+  .feedback.ok{color:var(--ok);} .feedback.bad{color:var(--bad);}
+  .progress{font-size:.85rem; color:var(--sub); margin-bottom:6px;}
+  .resultlist{text-align:left; font-size:.88rem; margin-top:10px;}
+  .resultlist li{margin-bottom:4px;}
+  footer.note{font-size:.78rem; color:var(--sub); margin-top:18px; border-top:1px solid var(--line); padding-top:10px;}
+
+  #toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#3A3350; color:#fff; padding:9px 18px; border-radius:10px; font-size:.82rem; opacity:0; transition:opacity .25s; z-index:999; pointer-events:none; max-width:80vw; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>자음의 집 — 자음 체계 학습</h1>
+    <p>파열음·파찰음·마찰음·콧소리·흐름소리 / 예사소리·된소리·거센소리 / 입술소리~목청소리의 조음 위치를 익히고, 입안 구조 위에 직접 자음을 넣어 보세요.</p>
+  </header>
+
+  <div class="ttsbar">
+    <label>음성 <select id="voiceSelect"></select></label>
+    <label>속도
+      <select id="rateSelect">
+        <option value="0.35">아주 느리게</option>
+        <option value="0.6">느리게</option>
+        <option value="0.8">보통</option>
+        <option value="1">빠르게</option>
+      </select>
+    </label>
+    <button class="listenbtn" id="ttsTestBtn">기역·니은·디귿 테스트</button>
+    <span class="ttsbar-note">글자를 누르면 이름과 예시 음절(예: 기역, 가)을 들을 수 있어요. 발음이 이상하면 음성을 바꿔 보세요.</span>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="learn">① 개념 학습</button>
+    <button class="tab-btn" data-tab="game">② 입안에 자음 넣기</button>
+    <button class="tab-btn" data-tab="quiz">③ 퀴즈로 확인하기</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section class="panel active" id="learn">
+    <div class="card">
+      <h2>자음이란? <span class="tag">정의</span></h2>
+      <p>자음이란 발음할 때 공기의 흐름이 발음 기관의 방해를 받으며 나는 소리를 말한다. 우리말의 자음은 'ㄱ, ㄴ, ㄷ, ㄸ, ㄹ, ㅁ, ㅂ, ㅃ, ㅅ, ㅆ, ㅇ, ㅈ, ㅉ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ'으로, 총 19개이다.</p>
+      <div class="mini-diagram">
+        <div class="lvl"><div class="bar" style="height:20px;"></div>안울림소리<br>(파열·파찰·마찰음, 세기 구분 있음)</div>
+        <div class="lvl"><div class="bar" style="height:20px; background:var(--yellow-dark);"></div>울림소리<br>(콧소리·흐름소리, 세기 구분 없음)</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>파열음·파찰음·마찰음 <span class="tag">조음 방법 · 안울림소리</span></h2>
+        <p>발음할 때 소리를 내는 방법에 따라 파열음, 파찰음, 마찰음, 콧소리, 흐름소리로 나눈다.</p>
+        <p><b>파열음</b> — 공기의 흐름을 완전히 막았다가 터뜨리면서 내는 소리 <button class="listenbtn" data-say="바, 다, 가">듣기</button></p>
+        <p><b>파찰음</b> — 공기의 흐름을 막았다가 서서히 터뜨리며 마찰을 일으켜 내는 소리 <button class="listenbtn" data-say="자">듣기</button></p>
+        <p><b>마찰음</b> — 공간을 좁혀 그 틈으로 공기를 내보내 마찰을 일으켜 내는 소리 <button class="listenbtn" data-say="사, 하">듣기</button></p>
+      </div>
+
+      <div class="card">
+        <h2>콧소리·흐름소리 <span class="tag">조음 방법 · 울림소리</span></h2>
+        <p><b>콧소리(비음)</b> — 공기가 입과 코로 동시에 지나가게 하면서, 입안 통로는 막고 코로 공기를 내보내며 내는 소리 <button class="listenbtn" data-say="마, 나">듣기</button></p>
+        <p><b>흐름소리(유음)</b> — 혀끝을 윗잇몸에 대었다가 떼거나, 혀끝을 댄 채 공기를 혀의 양옆으로 흘려보내며 내는 소리 <button class="listenbtn" data-say="라">듣기</button></p>
+      </div>
+
+      <div class="card">
+        <h2>예사소리·된소리·거센소리 <span class="tag">소리의 세기</span></h2>
+        <p><b>예사소리</b> — 세게 소리 내지 않고 예사로 나는 소리</p>
+        <p><b>된소리</b> — 발음할 때 근육을 긴장시켜 내는 단단한 소리</p>
+        <p><b>거센소리</b> — 예사소리에 'ㅎ' 소리가 더해져 숨이 거세게 터져 나오는 소리</p>
+        <div class="bubble">가·따·카 비교 <button class="listenbtn on-yellow" data-say="가, 까, 카">듣기</button></div>
+      </div>
+
+      <div class="card">
+        <h2>조음 위치 <span class="tag">입술소리 ~ 목청소리</span></h2>
+        <p>소리가 나는 위치에 따라 <b>입술소리·잇몸소리·센입천장소리·여린입천장소리·목청소리</b>로 나눈다. 앞쪽 입술에서부터 뒤쪽 목청까지 차례로 이어진다.</p>
+        <p style="font-size:.8rem;">입술소리(두 입술) → 잇몸소리(혀끝+윗잇몸) → 센입천장소리(혓바닥+센입천장) → 여린입천장소리(혀 뒷부분+여린입천장) → 목청소리(목청 사이)</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>발음 기관 단면도 <span class="tag">참고</span></h2>
+      <div class="mouth-wrap">
+        <svg viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30,110 C60,55 140,35 220,35 C300,35 380,45 440,80 C468,98 468,150 440,175 C380,205 300,215 220,210 C140,205 60,185 30,140 Z"
+                fill="#ffffff" stroke="#8B7FC7" stroke-width="3"/>
+          <path d="M55,150 C120,120 260,120 400,150 C380,180 120,180 55,150 Z" fill="#F3B6A8" opacity="0.8"/>
+          <text x="60" y="205" font-size="11" fill="#a8654f" font-weight="700">혀끝</text>
+          <text x="220" y="230" text-anchor="middle" font-size="11" fill="#a8654f" font-weight="700">혓바닥</text>
+          <text x="370" y="205" font-size="11" fill="#a8654f" font-weight="700">혀 뒤</text>
+          <line x1="50" y1="55" x2="50" y2="95" stroke="#6F5FB0" stroke-width="2"/>
+          <text x="45" y="45" font-size="12" fill="#6F5FB0" font-weight="700" text-anchor="middle">입술</text>
+          <line x1="150" y1="40" x2="150" y2="75" stroke="#6F5FB0" stroke-width="2"/>
+          <text x="150" y="30" font-size="12" fill="#6F5FB0" font-weight="700" text-anchor="middle">잇몸</text>
+          <line x1="250" y1="38" x2="250" y2="65" stroke="#6F5FB0" stroke-width="2"/>
+          <text x="250" y="28" font-size="12" fill="#6F5FB0" font-weight="700" text-anchor="middle">센입천장</text>
+          <line x1="350" y1="45" x2="350" y2="70" stroke="#6F5FB0" stroke-width="2"/>
+          <text x="360" y="30" font-size="12" fill="#6F5FB0" font-weight="700" text-anchor="middle">여린입천장</text>
+          <line x1="440" y1="90" x2="455" y2="105" stroke="#6F5FB0" stroke-width="2"/>
+          <text x="470" y="115" font-size="12" fill="#6F5FB0" font-weight="700" text-anchor="middle">목청</text>
+        </svg>
+      </div>
+      <p style="font-size:.8rem;">왼쪽(입술)이 앞쪽, 오른쪽(목청)이 뒤쪽입니다. <b>② 입안에 자음 넣기</b> 탭에서 이 순서대로 자음을 배치해 보세요.</p>
+    </div>
+
+    <div class="card">
+      <h2>자음의 체계표 <span class="tag">정리 · 듣기 가능</span></h2>
+      <div class="house">
+        <div class="sign">자음의 집 — 19개 자음이 모두 여기 살아요</div>
+        <table class="vt">
+          <thead>
+            <tr><th colspan="2">소리 내는 방법</th><th>입술소리</th><th>잇몸소리</th><th>센입천장소리</th><th>여린입천장소리</th><th>목청소리</th></tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="game">
+    <div class="card">
+      <h2>입안에 자음 넣기 <span class="tag">조음 위치 + 방법 + 세기</span></h2>
+      <p>노란 조각을 <b>클릭해 선택</b>한 뒤, 소리가 나는 <b>위치</b> 칸을 클릭해 넣으세요. 넣은 뒤에는 칸 안의 조각에서 <b>조음 방법</b>을 고르고, 안울림소리(파열·파찰·마찰음)라면 <b>세기</b>까지 골라 보세요. 글자를 누르면 소리가 나요.</p>
+
+      <div class="house">
+        <div class="sign">입안 지도 — 앞(입술)에서 뒤(목청)까지</div>
+        <div class="mouth-wrap">
+          <svg viewBox="0 0 500 160" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20,80 C40,30 140,15 250,15 C340,15 420,30 470,60 C485,70 485,95 470,105 C420,135 340,150 250,150 C140,150 40,130 20,80 Z"
+                  fill="#ffffff" stroke="#8B7FC7" stroke-width="3"/>
+            <text x="45" y="80" text-anchor="middle" font-size="11" fill="#6F5FB0" font-weight="700">입술</text>
+            <text x="160" y="35" text-anchor="middle" font-size="11" fill="#6F5FB0" font-weight="700">잇몸</text>
+            <text x="270" y="28" text-anchor="middle" font-size="11" fill="#6F5FB0" font-weight="700">센입천장</text>
+            <text x="380" y="35" text-anchor="middle" font-size="11" fill="#6F5FB0" font-weight="700">여린입천장</text>
+            <text x="455" y="80" text-anchor="middle" font-size="11" fill="#6F5FB0" font-weight="700">목청</text>
+            <text x="20" y="70" font-size="10" fill="#a8895f">← 앞</text>
+            <text x="450" y="130" font-size="10" fill="#a8895f">뒤 →</text>
+          </svg>
+        </div>
+
+        <div class="placerow" id="placeRow"></div>
+
+        <div class="tray" id="tray"></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="checkBtn">정답 확인</button>
+        <button class="btn ghost" id="resetBtn">다시 하기</button>
+        <span class="score" id="gameScore"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="quiz">
+    <div class="card quiz-box" id="quizArea"></div>
+  </section>
+
+  <footer class="note">
+    참고: 국립국어원 표준 학교문법(자음 19개 체계, 조음 위치 5분류·조음 방법 5분류·소리의 세기 3분류)을 기준으로 제작되었습니다. ㅎ은 마찰음·예사소리·목청소리로 분류하며, 마찰음에는 거센소리 짝이 없습니다. 음성 재생은 브라우저 내장 음성합성(Web Speech API)을 사용합니다.
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const CONSONANTS = [
+  {ch:'ㅂ', manner:'파열음', tense:'예사소리', place:'입술소리', name:'비읍', demo:'바'},
+  {ch:'ㅃ', manner:'파열음', tense:'된소리', place:'입술소리', name:'쌍비읍', demo:'빠'},
+  {ch:'ㅍ', manner:'파열음', tense:'거센소리', place:'입술소리', name:'피읖', demo:'파'},
+  {ch:'ㄷ', manner:'파열음', tense:'예사소리', place:'잇몸소리', name:'디귿', demo:'다'},
+  {ch:'ㄸ', manner:'파열음', tense:'된소리', place:'잇몸소리', name:'쌍디귿', demo:'따'},
+  {ch:'ㅌ', manner:'파열음', tense:'거센소리', place:'잇몸소리', name:'티읕', demo:'타'},
+  {ch:'ㄱ', manner:'파열음', tense:'예사소리', place:'여린입천장소리', name:'기역', demo:'가'},
+  {ch:'ㄲ', manner:'파열음', tense:'된소리', place:'여린입천장소리', name:'쌍기역', demo:'까'},
+  {ch:'ㅋ', manner:'파열음', tense:'거센소리', place:'여린입천장소리', name:'키읔', demo:'카'},
+  {ch:'ㅈ', manner:'파찰음', tense:'예사소리', place:'센입천장소리', name:'지읒', demo:'자'},
+  {ch:'ㅉ', manner:'파찰음', tense:'된소리', place:'센입천장소리', name:'쌍지읒', demo:'짜'},
+  {ch:'ㅊ', manner:'파찰음', tense:'거센소리', place:'센입천장소리', name:'치읓', demo:'차'},
+  {ch:'ㅅ', manner:'마찰음', tense:'예사소리', place:'잇몸소리', name:'시옷', demo:'사'},
+  {ch:'ㅆ', manner:'마찰음', tense:'된소리', place:'잇몸소리', name:'쌍시옷', demo:'싸'},
+  {ch:'ㅎ', manner:'마찰음', tense:'예사소리', place:'목청소리', name:'히읗', demo:'하'},
+  {ch:'ㅁ', manner:'콧소리', tense:null, place:'입술소리', name:'미음', demo:'마'},
+  {ch:'ㄴ', manner:'콧소리', tense:null, place:'잇몸소리', name:'니은', demo:'나'},
+  {ch:'ㅇ', manner:'콧소리', tense:null, place:'여린입천장소리', name:'이응', demo:'앙'},
+  {ch:'ㄹ', manner:'흐름소리', tense:null, place:'잇몸소리', name:'리을', demo:'라'},
+];
+const PLACES = ['입술소리','잇몸소리','센입천장소리','여린입천장소리','목청소리'];
+const MANNERS = ['파열음','파찰음','마찰음','콧소리','흐름소리'];
+const TENSES = ['예사소리','된소리','거센소리'];
+const REF_ROWS = [
+  {manner:'파열음', tense:'예사소리'},
+  {manner:'파열음', tense:'된소리'},
+  {manner:'파열음', tense:'거센소리'},
+  {manner:'파찰음', tense:'예사소리'},
+  {manner:'파찰음', tense:'된소리'},
+  {manner:'파찰음', tense:'거센소리'},
+  {manner:'마찰음', tense:'예사소리'},
+  {manner:'마찰음', tense:'된소리'},
+  {manner:'콧소리', tense:null},
+  {manner:'흐름소리', tense:null},
+];
+
+function findConsonant(manner, tense, place){
+  return CONSONANTS.find(c => c.manner===manner && c.tense===tense && c.place===place);
+}
+function isObstruent(manner){ return manner==='파열음' || manner==='파찰음' || manner==='마찰음'; }
+function speakOf(c){ return c.name + ', ' + c.demo; }
+
+function shuffledConsonants(){
+  const arr = CONSONANTS.slice();
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// ---------- speech ----------
+let cachedVoices = [];
+let selectedVoiceName = localStorage.getItem('ttsVoiceName') || '';
+let selectedRate = parseFloat(localStorage.getItem('ttsRate') || '0.6');
+
+function loadVoices(){
+  cachedVoices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  populateVoiceSelect();
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function populateVoiceSelect(){
+  const sel = document.getElementById('voiceSelect');
+  if(!sel) return;
+  const koVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  sel.innerHTML = '';
+  if(koVoices.length === 0){
+    const opt = document.createElement('option');
+    opt.value = ''; opt.textContent = '한국어 음성을 찾는 중... (없으면 기본 음성 사용)';
+    sel.appendChild(opt);
+    return;
+  }
+  koVoices.forEach(v=>{
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    opt.textContent = v.name + (v.localService ? ' (내장)' : ' (온라인)');
+    sel.appendChild(opt);
+  });
+  if(!selectedVoiceName || !koVoices.some(v=>v.name === selectedVoiceName)){
+    selectedVoiceName = koVoices[0].name;
+  }
+  sel.value = selectedVoiceName;
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.opacity = 0; }, 2200);
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){ showToast('이 브라우저는 음성 재생을 지원하지 않아요.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  u.rate = selectedRate;
+  const voice = cachedVoices.find(v => v.name === selectedVoiceName)
+    || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+document.querySelectorAll('.listenbtn[data-say]').forEach(b=>{
+  b.addEventListener('click', ()=> speak(b.dataset.say));
+});
+const voiceSelectEl = document.getElementById('voiceSelect');
+if(voiceSelectEl){
+  voiceSelectEl.addEventListener('change', ()=>{
+    selectedVoiceName = voiceSelectEl.value;
+    localStorage.setItem('ttsVoiceName', selectedVoiceName);
+  });
+}
+const rateSelectEl = document.getElementById('rateSelect');
+if(rateSelectEl){
+  rateSelectEl.value = String(selectedRate);
+  rateSelectEl.addEventListener('change', ()=>{
+    selectedRate = parseFloat(rateSelectEl.value);
+    localStorage.setItem('ttsRate', String(selectedRate));
+  });
+}
+const ttsTestBtnEl = document.getElementById('ttsTestBtn');
+if(ttsTestBtnEl){
+  ttsTestBtnEl.addEventListener('click', ()=> speak('기역, 니은, 디귿'));
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- Reference table (Tab1) ----------
+(function buildRefTable(){
+  const body = document.getElementById('refTableBody');
+  let firstObstruentRow = true;
+  let obstruentRowsLeft = 8; // 파열음3 + 파찰음3 + 마찰음2
+  REF_ROWS.forEach((row, idx)=>{
+    const tr = document.createElement('tr');
+    let html = '';
+    if(isObstruent(row.manner)){
+      if(row.manner==='파열음' && row.tense==='예사소리'){
+        html += `<td class="grouphead" rowspan="8">안울림<br>소리</td>`;
+      }
+      html += `<td class="rowhead">${row.manner} · ${row.tense}</td>`;
+    } else {
+      if(row.manner==='콧소리'){
+        html += `<td class="grouphead" rowspan="2">울림<br>소리</td>`;
+      }
+      html += `<td class="rowhead">${row.manner}</td>`;
+    }
+    PLACES.forEach(place=>{
+      const c = findConsonant(row.manner, row.tense, place);
+      if(c){
+        html += `<td><div class="refcell"><span class="ch">${c.ch}</span><span class="ex">${c.name}</span>
+                <button class="listenbtn small" data-say="${speakOf(c)}">듣기</button></div></td>`;
+      } else {
+        html += `<td><span style="color:#c9c9c9;">-</span></td>`;
+      }
+    });
+    tr.innerHTML = html;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('.listenbtn[data-say]').forEach(b=>{
+    b.addEventListener('click', ()=> speak(b.dataset.say));
+  });
+})();
+
+// ---------- Game (Tab2) ----------
+let selectedTile = null;
+
+function placeCapacity(place){
+  return CONSONANTS.filter(c=>c.place===place).length;
+}
+
+function buildTray(){
+  const tray = document.getElementById('tray');
+  tray.innerHTML = '';
+  shuffledConsonants().forEach(c=>{
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.ch = c.ch;
+    tile.innerHTML = `<div class="tile-ch">${c.ch}</div><button class="listenbtn small">듣기</button>`;
+    tile.addEventListener('click', (e)=>{
+      if(e.target.closest('.listenbtn')) return;
+      onTileClick(tile);
+    });
+    tile.querySelector('.listenbtn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      speak(speakOf(c));
+    });
+    tray.appendChild(tile);
+  });
+}
+
+function onTileClick(tile){
+  if(tile.classList.contains('used')) return;
+  if(selectedTile === tile){
+    tile.classList.remove('selected');
+    selectedTile = null;
+    return;
+  }
+  document.querySelectorAll('.tile.selected').forEach(t=>t.classList.remove('selected'));
+  tile.classList.add('selected');
+  selectedTile = tile;
+}
+
+function returnChipToTray(ch){
+  const trayTile = document.querySelector(`.tile[data-ch="${ch}"]`);
+  if(trayTile) trayTile.classList.remove('used');
+}
+
+function createChip(c){
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.dataset.ch = c.ch;
+  chip.dataset.manner = '';
+  chip.dataset.tense = '';
+  chip.innerHTML = `
+    <div class="chiptop">
+      <span class="ch" title="소리 듣기">${c.ch}</span>
+      <span class="remove" title="빼기">×</span>
+    </div>
+    <select class="mannerSel">
+      <option value="">방법?</option>
+      ${MANNERS.map(m=>`<option value="${m}">${m}</option>`).join('')}
+    </select>
+    <select class="tenseSel">
+      <option value="">세기?</option>
+      ${TENSES.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>`;
+  chip.querySelector('.ch').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    speak(speakOf(c));
+  });
+  chip.querySelector('.remove').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    returnChipToTray(c.ch);
+    chip.remove();
+  });
+  const mannerSel = chip.querySelector('.mannerSel');
+  const tenseSel = chip.querySelector('.tenseSel');
+  mannerSel.addEventListener('click', (e)=> e.stopPropagation());
+  mannerSel.addEventListener('change', (e)=>{
+    e.stopPropagation();
+    chip.dataset.manner = mannerSel.value;
+    if(isObstruent(mannerSel.value)){
+      tenseSel.classList.add('show');
+    } else {
+      tenseSel.classList.remove('show');
+      chip.dataset.tense = '';
+      tenseSel.value = '';
+    }
+  });
+  tenseSel.addEventListener('click', (e)=> e.stopPropagation());
+  tenseSel.addEventListener('change', (e)=>{
+    e.stopPropagation();
+    chip.dataset.tense = tenseSel.value;
+  });
+  return chip;
+}
+
+function buildPlaceRow(){
+  const row = document.getElementById('placeRow');
+  row.innerHTML = '';
+  PLACES.forEach(place=>{
+    const zone = document.createElement('div');
+    zone.className = 'placezone';
+    zone.dataset.place = place;
+    zone.innerHTML = `<div class="placezone-tag">${place}</div><div class="placezone-chips"></div>`;
+    zone.addEventListener('click', (e)=>{
+      if(e.target.closest('.chip')) return;
+      const chipsEl = zone.querySelector('.placezone-chips');
+      if(!selectedTile){ showToast('먼저 아래에서 자음 조각을 선택하세요.'); return; }
+      const cap = placeCapacity(place);
+      if(chipsEl.children.length >= cap){ showToast('이 자리는 이미 가득 찼어요.'); return; }
+      const ch = selectedTile.dataset.ch;
+      const c = CONSONANTS.find(x=>x.ch===ch);
+      chipsEl.appendChild(createChip(c));
+      selectedTile.classList.add('used');
+      selectedTile.classList.remove('selected');
+      selectedTile = null;
+    });
+    row.appendChild(zone);
+  });
+}
+
+document.getElementById('checkBtn').addEventListener('click', ()=>{
+  let posCorrect = 0, mannerCorrect = 0, tenseCorrect = 0, tenseApplicable = 0;
+  CONSONANTS.forEach(c=>{
+    const chipEl = document.querySelector(`.chip[data-ch="${c.ch}"]`);
+    if(!chipEl) return;
+    const zoneEl = chipEl.closest('.placezone');
+    chipEl.classList.remove('pos-correct','pos-wrong');
+    if(zoneEl.dataset.place === c.place){ chipEl.classList.add('pos-correct'); posCorrect++; }
+    else { chipEl.classList.add('pos-wrong'); }
+
+    const mannerSel = chipEl.querySelector('.mannerSel');
+    const tenseSel = chipEl.querySelector('.tenseSel');
+    mannerSel.classList.remove('correctbg','wrongbg');
+    tenseSel.classList.remove('correctbg','wrongbg');
+    if(chipEl.dataset.manner === c.manner){ mannerCorrect++; mannerSel.classList.add('correctbg'); }
+    else { mannerSel.classList.add('wrongbg'); }
+
+    if(c.tense){
+      tenseApplicable++;
+      if(chipEl.dataset.tense === c.tense){ tenseCorrect++; tenseSel.classList.add('correctbg'); }
+      else { tenseSel.classList.add('wrongbg'); }
+    }
+  });
+  document.getElementById('gameScore').textContent =
+    `위치 ${posCorrect}/19 · 방법 ${mannerCorrect}/19 · 세기 ${tenseCorrect}/${tenseApplicable}`;
+});
+
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+function resetGame(){
+  selectedTile = null;
+  document.querySelectorAll('.placezone-chips').forEach(z=> z.innerHTML='');
+  document.getElementById('gameScore').textContent = '';
+  buildTray();
+}
+
+buildPlaceRow();
+buildTray();
+
+// ---------- Quiz (Tab3) : dynamic mode ----------
+const TIME_LIMIT = 8000;
+let quizPool = [];
+let poolIdx = 0;
+let quizScore = 0;
+let quizTotal = 0;
+let quizPoints = 0;
+let streak = 0;
+let bestStreak = 0;
+let mistakes = [];
+let lockAnswer = false;
+let timerInterval = null;
+let timeLeft = TIME_LIMIT;
+
+const Q_PLACE = {key:'place', text:'이 자음은 조음 위치 기준으로 무엇일까요?', opts: PLACES};
+const Q_MANNER = {key:'manner', text:'이 자음은 조음 방법 기준으로 무엇일까요?', opts: MANNERS};
+const Q_TENSE = {key:'tense', text:'이 자음은 소리의 세기 기준으로 무엇일까요?', opts: TENSES};
+
+function beep(type){
+  try{
+    const ctx = window.__quizAudioCtx || (window.__quizAudioCtx = new (window.AudioContext||window.webkitAudioContext)());
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = type === 'correct' ? 880 : 220;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (type==='correct'?0.25:0.3));
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + (type==='correct'?0.25:0.3));
+  }catch(e){}
+}
+function launchConfetti(){
+  const colors = ['#8B7FC7','#F6D95B','#3FA75A','#E2564F','#6F5FB0'];
+  for(let i=0;i<28;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = (Math.random()*100) + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay = (Math.random()*0.4) + 's';
+    document.body.appendChild(el);
+    setTimeout(()=> el.remove(), 2800);
+  }
+}
+
+function buildQuizPool(){
+  const pool = [];
+  shuffledConsonants().forEach(c=>{
+    pool.push({c, q:Q_PLACE});
+    pool.push({c, q:Q_MANNER});
+    if(c.tense) pool.push({c, q:Q_TENSE});
+  });
+  for(let i=pool.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]] = [pool[j],pool[i]];
+  }
+  return pool;
+}
+
+function startQuiz(){
+  quizPool = buildQuizPool();
+  poolIdx = 0; quizScore = 0; quizTotal = 0; quizPoints = 0; streak = 0; bestStreak = 0; mistakes = [];
+  document.getElementById('quizArea').innerHTML = `
+    <div class="quiz-topline">
+      <h2 style="margin:0;">퀴즈로 확인하기</h2>
+      <span class="quiz-points" id="quizPoints">0점</span>
+    </div>
+    <div class="progress" id="quizProgress">문제 1 / ${quizPool.length}</div>
+    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+    <div class="quiz-vowel-row">
+      <div class="quiz-vowel" id="quizVowel">ㄱ</div>
+      <span class="streakbadge" id="streakBadge"></span>
+    </div>
+    <button class="listenbtn" id="quizListen" style="margin-bottom:10px;">소리 듣기</button>
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="optrow" id="quizOpts"></div>
+    <div class="feedback" id="quizFeedback"></div>
+    <div class="btnrow" style="justify-content:center;">
+      <button class="btn ghost" id="quizRestart">처음부터 다시</button>
+    </div>`;
+  document.getElementById('quizRestart').addEventListener('click', startQuiz);
+  renderQuizStep();
+}
+
+function clearQuizTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
+
+function startQuizTimer(){
+  timeLeft = TIME_LIMIT;
+  const fill = document.getElementById('timerFill');
+  fill.style.width = '100%';
+  fill.classList.remove('warn');
+  clearQuizTimer();
+  timerInterval = setInterval(()=>{
+    timeLeft -= 100;
+    const pct = Math.max(0, (timeLeft/TIME_LIMIT)*100);
+    fill.style.width = pct + '%';
+    if(pct < 30) fill.classList.add('warn');
+    if(timeLeft <= 0){
+      clearQuizTimer();
+      if(!lockAnswer){
+        const cur = quizPool[poolIdx];
+        answerQuiz(null, cur.c, cur.q, true);
+      }
+    }
+  }, 100);
+}
+
+function renderQuizStep(){
+  if(poolIdx >= quizPool.length){ clearQuizTimer(); renderQuizResult(); return; }
+  const {c,q} = quizPool[poolIdx];
+  lockAnswer = false;
+  document.getElementById('quizProgress').textContent = `문제 ${poolIdx+1} / ${quizPool.length}`;
+  const vowelEl = document.getElementById('quizVowel');
+  vowelEl.textContent = c.ch;
+  vowelEl.className = 'quiz-vowel';
+  document.getElementById('quizQ').textContent = q.text;
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizFeedback').className = 'feedback';
+  document.getElementById('quizListen').onclick = ()=> speak(speakOf(c));
+  const optRow = document.getElementById('quizOpts');
+  optRow.innerHTML = '';
+  q.opts.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', ()=> answerQuiz(opt, c, q, false));
+    optRow.appendChild(b);
+  });
+  startQuizTimer();
+}
+
+function answerQuiz(choice, c, q, timedOut){
+  if(lockAnswer) return;
+  lockAnswer = true;
+  clearQuizTimer();
+  quizTotal++;
+  const correctAns = c[q.key];
+  const isCorrect = !timedOut && choice === correctAns;
+  const vowelEl = document.getElementById('quizVowel');
+
+  if(isCorrect){
+    quizScore++;
+    streak++;
+    if(streak > bestStreak) bestStreak = streak;
+    const speedBonus = Math.max(0, Math.round(timeLeft/1000)) * 2;
+    const streakBonus = streak >= 3 ? 10 : 0;
+    quizPoints += 10 + speedBonus + streakBonus;
+    vowelEl.classList.add('pop-correct');
+    beep('correct');
+  } else {
+    streak = 0;
+    vowelEl.classList.add('pop-wrong');
+    beep('wrong');
+    mistakes.push(`${c.ch} (${c.name}) → ${q.text.replace('이 자음은 ','').replace(' 무엇일까요?','')} 정답: ${correctAns}`);
+  }
+  document.getElementById('quizPoints').textContent = quizPoints + '점';
+
+  const badge = document.getElementById('streakBadge');
+  if(streak >= 3){ badge.textContent = `${streak}연속 정답!`; badge.classList.add('show'); }
+  else { badge.classList.remove('show'); }
+
+  document.querySelectorAll('#quizOpts .opt').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent === correctAns) b.classList.add('chosen-correct');
+    if(b.textContent === choice && !isCorrect) b.classList.add('chosen-wrong');
+  });
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent = timedOut ? `시간 초과! 정답은 '${correctAns}'입니다.` : (isCorrect ? '정답입니다!' : `틀렸습니다. 정답은 '${correctAns}'입니다.`);
+  fb.className = 'feedback ' + (isCorrect ? 'ok' : 'bad');
+
+  setTimeout(()=>{ poolIdx++; renderQuizStep(); }, 1000);
+}
+
+function renderQuizResult(){
+  const area = document.getElementById('quizArea');
+  const pct = quizTotal ? Math.round((quizScore/quizTotal)*100) : 0;
+  let rank = '다시 도전해 볼까요?';
+  if(pct >= 90) rank = '자음 마스터!';
+  else if(pct >= 70) rank = '자음 실력자!';
+  else if(pct >= 50) rank = '조금만 더!';
+  let html = `<h2 style="justify-content:center;">퀴즈 결과</h2>
+    <p class="rank-title">${rank}</p>
+    <p style="font-size:1.4rem; font-weight:800; color:var(--purple-dark);">${quizScore} / ${quizTotal} 정답 · ${quizPoints}점</p>
+    <p style="font-size:.85rem; color:var(--sub);">최고 연속 정답: ${bestStreak}회</p>`;
+  if(mistakes.length){
+    html += `<p style="font-weight:700; margin-top:14px;">다시 살펴볼 부분</p><ul class="resultlist">`;
+    mistakes.forEach(m=> html += `<li>${m}</li>`);
+    html += `</ul>`;
+  } else {
+    html += `<p style="color:var(--ok); font-weight:700;">모두 정확하게 분류했어요!</p>`;
+  }
+  html += `<div class="btnrow" style="justify-content:center;"><button class="btn primary" id="quizRestart2">처음부터 다시</button></div>`;
+  area.innerHTML = html;
+  document.getElementById('quizRestart2').addEventListener('click', startQuiz);
+  if(pct >= 70) launchConfetti();
+}
+
+startQuiz();
+</script>
+</body>
+</html>
