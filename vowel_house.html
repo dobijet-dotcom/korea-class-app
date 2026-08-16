@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모음의 집 - 단모음 체계 학습</title>
+<style>
+  :root{
+    --purple:#8B7FC7;
+    --purple-dark:#6F5FB0;
+    --purple-light:#EFEBFB;
+    --yellow:#F6D95B;
+    --yellow-dark:#E0B93A;
+    --ink:#3A3350;
+    --sub:#6b6480;
+    --ok:#3FA75A;
+    --bad:#E2564F;
+    --line:#D9D2F0;
+    --bg:#FAF8FF;
+    --tongue:#F3B6A8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Noto Sans KR','Malgun Gothic',sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px;}
+  header.top{
+    background:var(--purple); color:#fff; border-radius:18px;
+    padding:22px 26px; margin-bottom:18px; box-shadow:0 4px 14px rgba(111,95,176,.25);
+  }
+  header.top h1{margin:0 0 6px; font-size:1.5rem;}
+  header.top p{margin:0; font-size:.92rem; opacity:.92;}
+
+  .ttsbar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#fff;
+    border:1px solid var(--line); border-radius:12px; padding:10px 16px; margin-bottom:16px;
+    font-size:.82rem; color:var(--sub);
+  }
+  .ttsbar label{display:flex; align-items:center; gap:6px; font-weight:700; color:var(--ink);}
+  .ttsbar select{
+    border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:.8rem; max-width:220px;
+  }
+  .ttsbar-note{flex:1; min-width:220px; font-size:.75rem; color:var(--sub);}
+
+  nav.tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+  nav.tabs button{
+    flex:1; min-width:120px; padding:12px 10px; border:2px solid var(--line);
+    background:#fff; border-radius:12px; font-size:.95rem; font-weight:700;
+    color:var(--sub); cursor:pointer; transition:.15s;
+  }
+  nav.tabs button.active{background:var(--purple); color:#fff; border-color:var(--purple);}
+  nav.tabs button:hover{border-color:var(--purple);}
+
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:0 2px 8px rgba(60,50,100,.05);
+  }
+  .card h2{margin:0 0 10px; font-size:1.08rem; color:var(--purple-dark); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .card h2 .tag{
+    font-size:.7rem; background:var(--purple-light); color:var(--purple-dark);
+    padding:3px 8px; border-radius:20px; font-weight:700;
+  }
+  .card p{margin:6px 0; font-size:.93rem; color:var(--ink);}
+  .card p b{color:var(--purple-dark);}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  @media (max-width:760px){.grid3{grid-template-columns:1fr;}}
+
+  .mini-diagram{display:flex; justify-content:center; gap:14px; margin:14px 0; flex-wrap:wrap;}
+  .lvl{width:70px; text-align:center; font-size:.75rem; color:var(--sub);}
+  .lvl .bar{height:8px; border-radius:6px; background:var(--purple); margin-bottom:4px;}
+
+  .bubble{
+    display:inline-flex; align-items:center; gap:6px; background:var(--yellow); color:#5a4a12; border-radius:16px;
+    padding:8px 14px; font-size:.85rem; font-weight:700; margin:6px 6px 0 0;
+  }
+
+  .listenbtn{
+    border:none; background:var(--purple-dark); color:#fff; border-radius:20px;
+    font-size:.68rem; padding:3px 9px; cursor:pointer; font-weight:700;
+  }
+  .listenbtn:hover{filter:brightness(1.1);}
+  .listenbtn.small{padding:1px 6px; font-size:.6rem;}
+  .listenbtn.on-yellow{background:#5a4a12;}
+
+  table.vt{width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden;}
+  table.vt th, table.vt td{border:1px solid var(--line); text-align:center; padding:8px 4px; font-size:.85rem;}
+  table.vt th{background:var(--purple); color:#fff; font-weight:700;}
+  table.vt td.rowhead{background:var(--purple-light); font-weight:700; color:var(--purple-dark);}
+  .refcell{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .refcell .ch{font-weight:800; font-size:1.1rem;}
+  .refcell .ex{font-size:.68rem; color:var(--sub);}
+
+  .house{background:var(--purple-light); border:2px solid var(--purple); border-radius:16px; padding:18px; margin-top:6px;}
+  .sign{
+    background:var(--yellow); color:#5a4a12; text-align:center; font-weight:800;
+    padding:10px; border-radius:10px; margin-bottom:14px; letter-spacing:1px;
+    border:2px dashed var(--yellow-dark);
+  }
+
+  /* ---- mouth diagram game ---- */
+  .mouth-wrap{position:relative; width:100%; max-width:660px; margin:10px auto 20px;}
+  .mouth-wrap svg{width:100%; display:block;}
+  .zone{
+    position:absolute; width:190px; height:64px; margin-left:-95px; margin-top:-32px;
+    border:2px dashed var(--purple-dark); border-radius:14px; background:rgba(255,255,255,.9);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    padding:4px 8px; cursor:pointer;
+  }
+  .zone:hover{background:#fff;}
+  .zone-tag{font-size:.62rem; color:var(--sub); font-weight:700;}
+  .zone-chips{display:flex; gap:14px; flex-wrap:nowrap; justify-content:center; align-items:center;}
+  .chip{
+    position:relative; display:flex; align-items:center; gap:4px; background:var(--yellow);
+    border-radius:8px; padding:4px 6px; font-weight:800;
+  }
+  .chip .ch{cursor:pointer; font-size:1.05rem; padding:0 2px;}
+  .chip .lipbtns{display:flex; flex-direction:column; gap:2px;}
+  .chip .lipbtns button{
+    font-size:.56rem; padding:1px 4px; border:1px solid #00000030; border-radius:4px;
+    background:#fff; cursor:pointer; line-height:1.2; color:#5a4a12;
+  }
+  .chip .lipbtns button.active{background:var(--purple-dark); color:#fff; border-color:var(--purple-dark);}
+  .chip .lipbtns button.correctbg{background:var(--ok); color:#fff; border-color:var(--ok);}
+  .chip .lipbtns button.wrongbg{background:var(--bad); color:#fff; border-color:var(--bad);}
+  .chip .remove{
+    position:absolute; top:-6px; right:-6px; width:15px; height:15px; border-radius:50%;
+    background:var(--bad); color:#fff; font-size:.6rem; line-height:15px; text-align:center; cursor:pointer;
+    z-index:2;
+  }
+  .chip.pos-correct{outline:2px solid var(--ok);}
+  .chip.pos-wrong{outline:2px solid var(--bad);}
+
+  .tray{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; min-height:74px;
+    padding:12px; background:#fff; border:2px dashed var(--line); border-radius:12px; justify-content:center;}
+  .tile{
+    width:60px; border-radius:10px; background:var(--yellow); color:#5a4a12;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    padding:6px 4px; cursor:pointer; border:3px solid transparent; transition:.12s;
+  }
+  .tile .tile-ch{font-size:1.25rem; font-weight:800;}
+  .tile.selected{border-color:var(--purple-dark); transform:translateY(-3px); box-shadow:0 4px 10px rgba(0,0,0,.15);}
+  .tile.used{display:none;}
+
+  .btnrow{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center;}
+  .btn{padding:10px 18px; border-radius:10px; border:none; font-weight:700; cursor:pointer; font-size:.9rem;}
+  .btn.primary{background:var(--purple); color:#fff;}
+  .btn.ghost{background:#fff; color:var(--purple-dark); border:2px solid var(--purple);}
+  .btn:hover{filter:brightness(1.05);}
+  .score{font-weight:800; color:var(--purple-dark);}
+
+  .quiz-box{text-align:center;}
+  .quiz-vowel-row{display:flex; align-items:center; justify-content:center; gap:12px; margin:10px auto 8px;}
+  .quiz-vowel{
+    font-size:4rem; font-weight:900; color:var(--purple-dark); background:var(--purple-light);
+    width:130px; height:130px; line-height:130px; border-radius:50%; border:3px solid var(--purple);
+  }
+  .quiz-q{font-weight:700; margin:10px 0;}
+  .optrow{display:flex; justify-content:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .opt{padding:12px 20px; border-radius:10px; border:2px solid var(--purple); background:#fff;
+    color:var(--purple-dark); font-weight:700; cursor:pointer; min-width:110px;}
+  .opt.chosen-correct{background:#e7f7ec; border-color:var(--ok); color:var(--ok);}
+  .opt.chosen-wrong{background:#fdecea; border-color:var(--bad); color:var(--bad);}
+  .opt:disabled{cursor:default; opacity:.9;}
+  .feedback{min-height:26px; font-weight:700; margin-bottom:10px;}
+  .feedback.ok{color:var(--ok);} .feedback.bad{color:var(--bad);}
+  .progress{font-size:.85rem; color:var(--sub); margin-bottom:6px;}
+  .resultlist{text-align:left; font-size:.88rem; margin-top:10px;}
+  .resultlist li{margin-bottom:4px;}
+
+  .quiz-topline{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;}
+  .quiz-points{font-weight:800; color:var(--purple-dark); font-size:1rem;}
+  .streakbadge{
+    background:var(--yellow); color:#5a4a12; font-weight:800; font-size:.78rem;
+    padding:4px 10px; border-radius:20px; opacity:0; transform:scale(.7);
+    transition:transform .25s, opacity .25s;
+  }
+  .streakbadge.show{opacity:1; transform:scale(1);}
+  .timerbar{height:8px; background:var(--purple-light); border-radius:6px; overflow:hidden; margin-bottom:14px;}
+  .timerfill{height:100%; background:var(--purple); width:100%; transition:width .1s linear;}
+  .timerfill.warn{background:var(--bad);}
+  .quiz-vowel.pop-correct{animation:popCorrect .5s ease;}
+  .quiz-vowel.pop-wrong{animation:popWrong .4s ease;}
+  @keyframes popCorrect{
+    0%{transform:scale(1); background:var(--purple-light);}
+    40%{transform:scale(1.18); background:#e7f7ec; border-color:var(--ok);}
+    100%{transform:scale(1); background:var(--purple-light); border-color:var(--purple);}
+  }
+  @keyframes popWrong{
+    0%,100%{transform:translateX(0); background:var(--purple-light); border-color:var(--purple);}
+    20%{transform:translateX(-8px); background:#fdecea; border-color:var(--bad);}
+    40%{transform:translateX(8px);}
+    60%{transform:translateX(-6px);}
+    80%{transform:translateX(6px);}
+  }
+  .confetti-piece{
+    position:fixed; top:-20px; width:10px; height:16px; opacity:.9; z-index:1000;
+    animation:confettiFall 2.2s linear forwards;
+  }
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0deg); opacity:1;}
+    100%{transform:translateY(100vh) rotate(540deg); opacity:0;}
+  }
+  .rank-title{font-size:1.15rem; font-weight:800; color:var(--purple-dark); margin:4px 0 2px;}
+
+  footer.note{font-size:.78rem; color:var(--sub); margin-top:18px; border-top:1px solid var(--line); padding-top:10px;}
+
+  #toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#3A3350; color:#fff;
+    padding:9px 18px; border-radius:10px; font-size:.82rem; opacity:0; transition:opacity .25s; z-index:999;
+    pointer-events:none; max-width:80vw; text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>모음의 집 — 단모음 체계 학습</h1>
+    <p>고모음·중모음·저모음 / 전설모음·후설모음 / 평순모음·원순모음의 개념을 익히고, 입안 구조 위에 직접 소리 나는 모음을 넣어 보세요.</p>
+  </header>
+
+  <div class="ttsbar">
+    <label>음성 <select id="voiceSelect"></select></label>
+    <label>속도
+      <select id="rateSelect">
+        <option value="0.35">아주 느리게</option>
+        <option value="0.6">느리게</option>
+        <option value="0.8">보통</option>
+        <option value="1">빠르게</option>
+      </select>
+    </label>
+    <button class="listenbtn" id="ttsTestBtn">아·어·오·우·으·이 테스트</button>
+    <span class="ttsbar-note">발음이 이상하게 들리면 음성을 바꿔 보세요. 기기에 설치된 한국어 음성에 따라 소리가 달라져요.</span>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="learn">① 개념 학습</button>
+    <button class="tab-btn" data-tab="game">② 입안에 모음 넣기</button>
+    <button class="tab-btn" data-tab="quiz">③ 퀴즈로 확인하기</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section class="panel active" id="learn">
+    <div class="grid3">
+      <div class="card">
+        <h2>고모음·중모음·저모음 <span class="tag">혀의 높낮이</span></h2>
+        <p>발음할 때 <b>혀의 높낮이</b>에 따라 나눈다.</p>
+        <p><b>고모음</b> — 입이 조금 열리고 혀의 높이가 높은 모음</p>
+        <p><b>중모음</b> — 입이 고모음보다 조금 더 열리고 혀의 높이가 중간인 모음</p>
+        <p><b>저모음</b> — 입이 크게 열리고 혀의 높이가 낮은 모음</p>
+        <div class="mini-diagram">
+          <div class="lvl"><div class="bar" style="height:22px;"></div>고모음<br>(높음)</div>
+          <div class="lvl"><div class="bar" style="height:14px;"></div>중모음<br>(중간)</div>
+          <div class="lvl"><div class="bar" style="height:6px;"></div>저모음<br>(낮음)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>전설모음·후설모음 <span class="tag">혀의 앞뒤 위치</span></h2>
+        <p>발음할 때 <b>입천장의 중간점</b>을 기준으로, 혀의 가장 높은 부분의 앞뒤 위치에 따라 나눈다.</p>
+        <p><b>전설모음</b> — 혀의 가장 높은 부분이 <b>앞쪽</b>에 있는 모음</p>
+        <p><b>후설모음</b> — 혀의 가장 높은 부분이 <b>뒤쪽</b>에 있는 모음</p>
+        <div class="bubble">전설모음엔 'ㅣ'가 들어있어! <button class="listenbtn on-yellow" data-say="이 에 애 위 외">듣기</button></div>
+        <div class="bubble">후설모음은 ㅡㅓㅏㅗㅜ! <button class="listenbtn on-yellow" data-say="으 어 아 오 우">듣기</button></div>
+      </div>
+
+      <div class="card">
+        <h2>평순모음·원순모음 <span class="tag">입술 모양</span></h2>
+        <p>발음할 때 <b>입술 모양</b>에 따라 나눈다.</p>
+        <p><b>평순모음</b> — 입술 모양이 <b>평평한</b> 모음</p>
+        <p><b>원순모음</b> — 입술 모양을 <b>동그랗게 오므리는</b> 모음</p>
+        <div class="mini-diagram">
+          <div class="lvl">— 평순 —<br>ㅣㅔㅐㅡㅓㅏ<br><button class="listenbtn" data-say="이 에 애 으 어 아">듣기</button></div>
+          <div class="lvl">◯ 원순 ◯<br>ㅜㅗㅚㅟ<br><button class="listenbtn" data-say="우 오 외 위">듣기</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>단모음 체계표 <span class="tag">정리 · 듣기 가능</span></h2>
+      <div class="house">
+        <div class="sign">모음의 집 — 10개 단모음이 모두 여기 살아요</div>
+        <table class="vt">
+          <thead>
+            <tr><th rowspan="2">혀의 높이</th><th colspan="2">전설모음</th><th colspan="2">후설모음</th></tr>
+            <tr><th>평순모음</th><th>원순모음</th><th>평순모음</th><th>원순모음</th></tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px;">글자를 눌러 소리를 들어보고, <b>② 입안에 모음 넣기</b> 탭에서 직접 배치해 보세요.</p>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="game">
+    <div class="card">
+      <h2>입안에 모음 넣기 <span class="tag">혀 위치 + 입술 모양 연습</span></h2>
+      <p>아래 노란 조각을 <b>클릭해 선택</b>한 뒤, 입안 그림에서 그 모음이 나는 <b>혀의 위치(자리)</b>를 클릭해 넣으세요. 자리에 넣은 뒤에는 <b>평/원</b> 버튼으로 입술 모양도 골라 보세요. 글자를 누르면 소리가 나요.</p>
+
+      <div class="house">
+        <div class="sign">입안 지도 — 혀는 어디에서 높아질까?</div>
+        <div class="mouth-wrap">
+          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40,120 C90,50 260,35 330,70 C368,95 368,205 330,230 C260,265 90,250 40,180 Z"
+                  fill="#ffffff" stroke="#8B7FC7" stroke-width="3"/>
+            <path d="M70,205 C140,163 260,163 320,205 C300,235 100,235 70,205 Z" fill="#F3B6A8" opacity="0.8"/>
+            <text x="185" y="26" text-anchor="middle" font-size="13" fill="#6F5FB0" font-weight="700">입천장</text>
+            <line x1="185" y1="32" x2="185" y2="52" stroke="#6F5FB0" stroke-width="2"/>
+            <text x="60" y="252" text-anchor="middle" font-size="12" fill="#a8654f" font-weight="700">혀</text>
+            <text x="70" y="102" font-size="12" fill="#6F5FB0" font-weight="700">← 전설</text>
+            <text x="280" y="102" font-size="12" fill="#6F5FB0" font-weight="700">후설 →</text>
+            <text x="336" y="212" font-size="11" fill="#6F5FB0">목구멍</text>
+            <text x="10" y="152" font-size="11" fill="#6F5FB0">입</text>
+          </svg>
+          <div class="zone" id="z-고-전설" data-key="고모음|전설모음" style="left:25%; top:31.6%;">
+            <div class="zone-tag">고모음·전설</div>
+            <div class="zone-chips"></div>
+          </div>
+          <div class="zone" id="z-고-후설" data-key="고모음|후설모음" style="left:75%; top:31.6%;">
+            <div class="zone-tag">고모음·후설</div>
+            <div class="zone-chips"></div>
+          </div>
+          <div class="zone" id="z-중-전설" data-key="중모음|전설모음" style="left:25%; top:50%;">
+            <div class="zone-tag">중모음·전설</div>
+            <div class="zone-chips"></div>
+          </div>
+          <div class="zone" id="z-중-후설" data-key="중모음|후설모음" style="left:75%; top:50%;">
+            <div class="zone-tag">중모음·후설</div>
+            <div class="zone-chips"></div>
+          </div>
+          <div class="zone" id="z-저-전설" data-key="저모음|전설모음" style="left:25%; top:68.3%;">
+            <div class="zone-tag">저모음·전설</div>
+            <div class="zone-chips"></div>
+          </div>
+          <div class="zone" id="z-저-후설" data-key="저모음|후설모음" style="left:75%; top:68.3%;">
+            <div class="zone-tag">저모음·후설</div>
+            <div class="zone-chips"></div>
+          </div>
+        </div>
+
+        <div class="tray" id="tray"></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="checkBtn">정답 확인</button>
+        <button class="btn ghost" id="resetBtn">다시 하기</button>
+        <span class="score" id="gameScore"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="quiz">
+    <div class="card quiz-box" id="quizArea">
+      <h2 style="justify-content:center;">퀴즈로 확인하기</h2>
+      <div class="progress" id="quizProgress">문제 1 / 10</div>
+      <div class="quiz-vowel-row">
+        <div class="quiz-vowel" id="quizVowel">ㅣ</div>
+      </div>
+      <button class="listenbtn" id="quizListen" style="margin-bottom:10px;">소리 듣기</button>
+      <div class="quiz-q" id="quizQ">이 모음은 혀의 높낮이 기준으로 무엇일까요?</div>
+      <div class="optrow" id="quizOpts"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <div class="btnrow" style="justify-content:center;">
+        <button class="btn ghost" id="quizRestart">처음부터 다시</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note">
+    참고: 국립국어원 「표준어 규정」 제2부 표준 발음법 제4항(문화체육관광부 고시 제88-2호)은 ㅣㅔㅐㅡㅓㅏㅗㅜㅚㅟ 10개를 단모음으로 규정하며, [붙임]에서 ㅚ·ㅟ는 이중모음으로 발음하는 것도 허용합니다. 음성 재생은 브라우저 내장 음성합성(Web Speech API)을 사용하며, 기기·브라우저에 한국어 음성이 설치되어 있어야 정상 작동합니다.
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const VOWELS = [
+  {ch:'ㅣ', height:'고모음', pos:'전설모음', lip:'평순모음', ex:'이[i]'},
+  {ch:'ㅔ', height:'중모음', pos:'전설모음', lip:'평순모음', ex:'에[e]'},
+  {ch:'ㅐ', height:'저모음', pos:'전설모음', lip:'평순모음', ex:'애[ɛ]'},
+  {ch:'ㅡ', height:'고모음', pos:'후설모음', lip:'평순모음', ex:'으[ɯ]'},
+  {ch:'ㅓ', height:'중모음', pos:'후설모음', lip:'평순모음', ex:'어[ʌ]'},
+  {ch:'ㅏ', height:'저모음', pos:'후설모음', lip:'평순모음', ex:'아[a]'},
+  {ch:'ㅜ', height:'고모음', pos:'후설모음', lip:'원순모음', ex:'우[u]'},
+  {ch:'ㅗ', height:'중모음', pos:'후설모음', lip:'원순모음', ex:'오[o]'},
+  {ch:'ㅟ', height:'고모음', pos:'전설모음', lip:'원순모음', ex:'위[y]'},
+  {ch:'ㅚ', height:'중모음', pos:'전설모음', lip:'원순모음', ex:'외[ø]'},
+];
+const HEIGHTS = ['고모음','중모음','저모음'];
+const COLS = [ {pos:'전설모음',lip:'평순모음'}, {pos:'전설모음',lip:'원순모음'}, {pos:'후설모음',lip:'평순모음'}, {pos:'후설모음',lip:'원순모음'} ];
+
+function findVowel(height,pos,lip){ return VOWELS.find(v=>v.height===height && v.pos===pos && v.lip===lip); }
+function syllOf(v){ return v.ex.split('[')[0]; }
+
+// ---------- speech ----------
+let cachedVoices = [];
+let selectedVoiceName = localStorage.getItem('ttsVoiceName') || '';
+let selectedRate = parseFloat(localStorage.getItem('ttsRate') || '0.6');
+
+function loadVoices(){
+  cachedVoices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  populateVoiceSelect();
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function populateVoiceSelect(){
+  const sel = document.getElementById('voiceSelect');
+  if(!sel) return;
+  const koVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  sel.innerHTML = '';
+  if(koVoices.length === 0){
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = '한국어 음성을 찾는 중... (없으면 기본 음성 사용)';
+    sel.appendChild(opt);
+    return;
+  }
+  koVoices.forEach(v=>{
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    opt.textContent = v.name + (v.localService ? ' (내장)' : ' (온라인)');
+    sel.appendChild(opt);
+  });
+  if(!selectedVoiceName || !koVoices.some(v=>v.name === selectedVoiceName)){
+    selectedVoiceName = koVoices[0].name;
+  }
+  sel.value = selectedVoiceName;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = 1;
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>{ t.style.opacity = 0; }, 2200);
+}
+
+function speak(text){
+  if(!('speechSynthesis' in window)){
+    showToast('이 브라우저는 음성 재생을 지원하지 않아요.');
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  u.rate = selectedRate;
+  const voice = cachedVoices.find(v => v.name === selectedVoiceName)
+    || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+document.querySelectorAll('.listenbtn[data-say]').forEach(b=>{
+  b.addEventListener('click', ()=> speak(b.dataset.say));
+});
+
+const voiceSelectEl = document.getElementById('voiceSelect');
+if(voiceSelectEl){
+  voiceSelectEl.addEventListener('change', ()=>{
+    selectedVoiceName = voiceSelectEl.value;
+    localStorage.setItem('ttsVoiceName', selectedVoiceName);
+  });
+}
+const rateSelectEl = document.getElementById('rateSelect');
+if(rateSelectEl){
+  rateSelectEl.value = String(selectedRate);
+  rateSelectEl.addEventListener('change', ()=>{
+    selectedRate = parseFloat(rateSelectEl.value);
+    localStorage.setItem('ttsRate', String(selectedRate));
+  });
+}
+const ttsTestBtnEl = document.getElementById('ttsTestBtn');
+if(ttsTestBtnEl){
+  ttsTestBtnEl.addEventListener('click', ()=> speak('아, 어, 오, 우, 으, 이'));
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- Reference table (Tab1) ----------
+(function buildRefTable(){
+  const body = document.getElementById('refTableBody');
+  HEIGHTS.forEach(h=>{
+    const tr = document.createElement('tr');
+    let row = `<td class="rowhead">${h}</td>`;
+    COLS.forEach(c=>{
+      const v = findVowel(h,c.pos,c.lip);
+      if(v){
+        row += `<td><div class="refcell"><span class="ch">${v.ch}</span><span class="ex">${v.ex}</span>
+                <button class="listenbtn small" data-say="${syllOf(v)}">듣기</button></div></td>`;
+      } else {
+        row += `<td><span style="color:#c9c9c9;">—</span></td>`;
+      }
+    });
+    tr.innerHTML = row;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('.listenbtn[data-say]').forEach(b=>{
+    b.addEventListener('click', ()=> speak(b.dataset.say));
+  });
+})();
+
+// ---------- Game (Tab2: mouth diagram) ----------
+let selectedTile = null;
+
+function zoneCapacity(height,pos){
+  return VOWELS.filter(v=>v.height===height && v.pos===pos).length;
+}
+
+function shuffledVowels(){
+  const arr = VOWELS.slice();
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function buildTray(){
+  const tray = document.getElementById('tray');
+  tray.innerHTML = '';
+  shuffledVowels().forEach(v=>{
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.ch = v.ch;
+    tile.innerHTML = `<div class="tile-ch">${v.ch}</div><button class="listenbtn small">듣기</button>`;
+    tile.addEventListener('click', (e)=>{
+      if(e.target.closest('.listenbtn')) return;
+      onTileClick(tile);
+    });
+    tile.querySelector('.listenbtn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      speak(syllOf(v));
+    });
+    tray.appendChild(tile);
+  });
+}
+
+function onTileClick(tile){
+  if(tile.classList.contains('used')) return;
+  if(selectedTile === tile){
+    tile.classList.remove('selected');
+    selectedTile = null;
+    return;
+  }
+  document.querySelectorAll('.tile.selected').forEach(t=>t.classList.remove('selected'));
+  tile.classList.add('selected');
+  selectedTile = tile;
+}
+
+function returnChipToTray(ch){
+  const trayTile = document.querySelector(`.tile[data-ch="${ch}"]`);
+  if(trayTile) trayTile.classList.remove('used');
+}
+
+function createChip(v){
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.dataset.ch = v.ch;
+  chip.dataset.lip = '';
+  chip.innerHTML = `
+    <span class="ch" title="소리 듣기">${v.ch}</span>
+    <div class="lipbtns">
+      <button data-lip="평순모음">평</button>
+      <button data-lip="원순모음">원</button>
+    </div>
+    <span class="remove" title="빼기">×</span>`;
+  chip.querySelector('.ch').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    speak(syllOf(v));
+  });
+  chip.querySelectorAll('.lipbtns button').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      chip.dataset.lip = btn.dataset.lip;
+      chip.querySelectorAll('.lipbtns button').forEach(b=>b.classList.remove('active','correctbg','wrongbg'));
+      btn.classList.add('active');
+    });
+  });
+  chip.querySelector('.remove').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    returnChipToTray(v.ch);
+    chip.remove();
+  });
+  return chip;
+}
+
+function setupZones(){
+  document.querySelectorAll('.zone').forEach(zoneEl=>{
+    zoneEl.addEventListener('click', (e)=>{
+      if(e.target.closest('.chip')) return; // clicks inside chip handled separately
+      const [height,pos] = zoneEl.dataset.key.split('|');
+      const chipsEl = zoneEl.querySelector('.zone-chips');
+      if(!selectedTile){
+        showToast('먼저 아래에서 모음 조각을 선택하세요.');
+        return;
+      }
+      const cap = zoneCapacity(height,pos);
+      if(chipsEl.children.length >= cap){
+        showToast('이 자리는 이미 가득 찼어요.');
+        return;
+      }
+      const ch = selectedTile.dataset.ch;
+      const v = VOWELS.find(x=>x.ch===ch);
+      chipsEl.appendChild(createChip(v));
+      selectedTile.classList.add('used');
+      selectedTile.classList.remove('selected');
+      selectedTile = null;
+    });
+  });
+}
+
+document.getElementById('checkBtn').addEventListener('click', ()=>{
+  let posCorrect = 0, lipCorrect = 0;
+  VOWELS.forEach(v=>{
+    const chipEl = document.querySelector(`.chip[data-ch="${v.ch}"]`);
+    if(!chipEl) return;
+    const zoneEl = chipEl.closest('.zone');
+    const correctZoneKey = v.height+'|'+v.pos;
+    chipEl.classList.remove('pos-correct','pos-wrong');
+    if(zoneEl.dataset.key === correctZoneKey){
+      chipEl.classList.add('pos-correct');
+      posCorrect++;
+    } else {
+      chipEl.classList.add('pos-wrong');
+    }
+    const lipChoice = chipEl.dataset.lip;
+    chipEl.querySelectorAll('.lipbtns button').forEach(b=>b.classList.remove('correctbg','wrongbg'));
+    const correctBtn = chipEl.querySelector(`.lipbtns button[data-lip="${v.lip}"]`);
+    if(lipChoice === v.lip){
+      lipCorrect++;
+      if(correctBtn) correctBtn.classList.add('correctbg');
+    } else if(lipChoice){
+      const wrongBtn = chipEl.querySelector(`.lipbtns button[data-lip="${lipChoice}"]`);
+      if(wrongBtn) wrongBtn.classList.add('wrongbg');
+      if(correctBtn) correctBtn.classList.add('correctbg');
+    } else if(correctBtn){
+      correctBtn.classList.add('correctbg');
+    }
+  });
+  document.getElementById('gameScore').textContent = `자리(혀 위치) ${posCorrect}/10 · 입술 모양 ${lipCorrect}/10`;
+});
+
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+
+function resetGame(){
+  selectedTile = null;
+  document.querySelectorAll('.zone-chips').forEach(z=> z.innerHTML='');
+  document.getElementById('gameScore').textContent = '';
+  buildTray();
+}
+
+setupZones();
+buildTray();
+
+// ---------- Quiz (Tab3) : dynamic mode ----------
+const TIME_LIMIT = 8000; // ms per question
+let quizPool = [];
+let poolIdx = 0;
+let quizScore = 0;
+let quizTotal = 0;
+let quizPoints = 0;
+let streak = 0;
+let bestStreak = 0;
+let mistakes = [];
+let lockAnswer = false;
+let timerInterval = null;
+let timeLeft = TIME_LIMIT;
+
+const QUESTIONS = [
+  {key:'height', text:'이 모음은 혀의 높낮이 기준으로 무엇일까요?', opts:['고모음','중모음','저모음']},
+  {key:'pos', text:'이 모음은 혀의 앞뒤 위치 기준으로 무엇일까요?', opts:['전설모음','후설모음']},
+  {key:'lip', text:'이 모음은 입술 모양 기준으로 무엇일까요?', opts:['평순모음','원순모음']},
+];
+
+function beep(type){
+  try{
+    const ctx = window.__quizAudioCtx || (window.__quizAudioCtx = new (window.AudioContext||window.webkitAudioContext)());
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = type === 'correct' ? 880 : 220;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (type==='correct'?0.25:0.3));
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + (type==='correct'?0.25:0.3));
+  }catch(e){ /* audio not available, ignore */ }
+}
+
+function launchConfetti(){
+  const colors = ['#8B7FC7','#F6D95B','#3FA75A','#E2564F','#6F5FB0'];
+  for(let i=0;i<28;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = (Math.random()*100) + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay = (Math.random()*0.4) + 's';
+    document.body.appendChild(el);
+    setTimeout(()=> el.remove(), 2800);
+  }
+}
+
+function buildQuizPool(){
+  const pool = [];
+  shuffledVowels().forEach(v=>{
+    QUESTIONS.forEach(q=> pool.push({v,q}));
+  });
+  for(let i=pool.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]] = [pool[j],pool[i]];
+  }
+  return pool;
+}
+
+function startQuiz(){
+  quizPool = buildQuizPool();
+  poolIdx = 0; quizScore = 0; quizTotal = 0; quizPoints = 0; streak = 0; bestStreak = 0; mistakes = [];
+  document.getElementById('quizArea').innerHTML = `
+    <div class="quiz-topline">
+      <h2 style="margin:0;">퀴즈로 확인하기</h2>
+      <span class="quiz-points" id="quizPoints">0점</span>
+    </div>
+    <div class="progress" id="quizProgress">문제 1 / ${quizPool.length}</div>
+    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+    <div class="quiz-vowel-row">
+      <div class="quiz-vowel" id="quizVowel">ㅣ</div>
+      <span class="streakbadge" id="streakBadge"></span>
+    </div>
+    <button class="listenbtn" id="quizListen" style="margin-bottom:10px;">소리 듣기</button>
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="optrow" id="quizOpts"></div>
+    <div class="feedback" id="quizFeedback"></div>
+    <div class="btnrow" style="justify-content:center;">
+      <button class="btn ghost" id="quizRestart">처음부터 다시</button>
+    </div>`;
+  document.getElementById('quizRestart').addEventListener('click', startQuiz);
+  renderQuizStep();
+}
+
+function clearQuizTimer(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+}
+
+function startQuizTimer(){
+  timeLeft = TIME_LIMIT;
+  const fill = document.getElementById('timerFill');
+  fill.style.width = '100%';
+  fill.classList.remove('warn');
+  clearQuizTimer();
+  timerInterval = setInterval(()=>{
+    timeLeft -= 100;
+    const pct = Math.max(0, (timeLeft/TIME_LIMIT)*100);
+    fill.style.width = pct + '%';
+    if(pct < 30) fill.classList.add('warn');
+    if(timeLeft <= 0){
+      clearQuizTimer();
+      if(!lockAnswer){
+        const cur = quizPool[poolIdx];
+        answerQuiz(null, cur.v, cur.q, true);
+      }
+    }
+  }, 100);
+}
+
+function renderQuizStep(){
+  if(poolIdx >= quizPool.length){ clearQuizTimer(); renderQuizResult(); return; }
+  const {v,q} = quizPool[poolIdx];
+  lockAnswer = false;
+  document.getElementById('quizProgress').textContent = `문제 ${poolIdx+1} / ${quizPool.length}`;
+  const vowelEl = document.getElementById('quizVowel');
+  vowelEl.textContent = v.ch;
+  vowelEl.className = 'quiz-vowel';
+  document.getElementById('quizQ').textContent = q.text;
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizFeedback').className = 'feedback';
+  document.getElementById('quizListen').onclick = ()=> speak(syllOf(v));
+  const optRow = document.getElementById('quizOpts');
+  optRow.innerHTML = '';
+  q.opts.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', ()=> answerQuiz(opt, v, q, false));
+    optRow.appendChild(b);
+  });
+  startQuizTimer();
+}
+
+function answerQuiz(choice, v, q, timedOut){
+  if(lockAnswer) return;
+  lockAnswer = true;
+  clearQuizTimer();
+  quizTotal++;
+  const correctAns = v[q.key];
+  const isCorrect = !timedOut && choice === correctAns;
+  const vowelEl = document.getElementById('quizVowel');
+
+  if(isCorrect){
+    quizScore++;
+    streak++;
+    if(streak > bestStreak) bestStreak = streak;
+    const speedBonus = Math.max(0, Math.round(timeLeft/1000)) * 2;
+    const streakBonus = streak >= 3 ? 10 : 0;
+    quizPoints += 10 + speedBonus + streakBonus;
+    vowelEl.classList.add('pop-correct');
+    beep('correct');
+  } else {
+    streak = 0;
+    vowelEl.classList.add('pop-wrong');
+    beep('wrong');
+    mistakes.push(`${v.ch} (${v.ex}) → ${q.text.replace('이 모음은 ','').replace(' 무엇일까요?','')} 정답: ${correctAns}`);
+  }
+  document.getElementById('quizPoints').textContent = quizPoints + '점';
+
+  const badge = document.getElementById('streakBadge');
+  if(streak >= 3){
+    badge.textContent = `${streak}연속 정답!`;
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+
+  document.querySelectorAll('#quizOpts .opt').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent === correctAns) b.classList.add('chosen-correct');
+    if(b.textContent === choice && !isCorrect) b.classList.add('chosen-wrong');
+  });
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent = timedOut ? `시간 초과! 정답은 '${correctAns}'입니다.` : (isCorrect ? '정답입니다!' : `틀렸습니다. 정답은 '${correctAns}'입니다.`);
+  fb.className = 'feedback ' + (isCorrect ? 'ok' : 'bad');
+
+  setTimeout(()=>{
+    poolIdx++;
+    renderQuizStep();
+  }, 1000);
+}
+
+function renderQuizResult(){
+  const area = document.getElementById('quizArea');
+  const pct = quizTotal ? Math.round((quizScore/quizTotal)*100) : 0;
+  let rank = '다시 도전해 볼까요?';
+  if(pct >= 90) rank = '모음 마스터!';
+  else if(pct >= 70) rank = '모음 실력자!';
+  else if(pct >= 50) rank = '조금만 더!';
+  let html = `<h2 style="justify-content:center;">퀴즈 결과</h2>
+    <p class="rank-title">${rank}</p>
+    <p style="font-size:1.4rem; font-weight:800; color:var(--purple-dark);">${quizScore} / ${quizTotal} 정답 · ${quizPoints}점</p>
+    <p style="font-size:.85rem; color:var(--sub);">최고 연속 정답: ${bestStreak}회</p>`;
+  if(mistakes.length){
+    html += `<p style="font-weight:700; margin-top:14px;">다시 살펴볼 부분</p><ul class="resultlist">`;
+    mistakes.forEach(m=> html += `<li>${m}</li>`);
+    html += `</ul>`;
+  } else {
+    html += `<p style="color:var(--ok); font-weight:700;">모두 정확하게 분류했어요!</p>`;
+  }
+  html += `<div class="btnrow" style="justify-content:center;"><button class="btn primary" id="quizRestart2">처음부터 다시</button></div>`;
+  area.innerHTML = html;
+  document.getElementById('quizRestart2').addEventListener('click', startQuiz);
+  if(pct >= 70) launchConfetti();
+}
+
+startQuiz();
+</script>
+</body>
+</html>
